@@ -49,9 +49,11 @@ export function screenToScene(
   };
 }
 
-// Le plan entier tient dans l'écran, centré et sans déformation.
+// Le plan remplit tout l'écran, centré et sans déformation. Si l'écran n'a pas
+// son format, les bords qui dépassent sont rognés (sur la tablette 712×1138 en
+// portrait : environ 8 % de chaque côté, uniquement la bordure de papier).
 export function fitPlan(viewport: Viewport): Box {
-  const scale = Math.min(
+  const scale = Math.max(
     viewport.width / PLAN_WIDTH,
     viewport.height / PLAN_HEIGHT,
   );
@@ -66,15 +68,28 @@ export function fitPlan(viewport: Viewport): Box {
   };
 }
 
-// La grille est liée au plan : une case désigne le même endroit
-// quel que soit le format de l'écran.
-export function gridBox(plan: Box): Box {
+// Partie du plan visible à zoom 1 : c'est elle qui borne les déplacements
+// et qui porte la grille.
+export function visibleBox(plan: Box, viewport: Viewport): Box {
+  const x = Math.max(plan.x, 0);
+  const y = Math.max(plan.y, 0);
+
+  return {
+    x,
+    y,
+    width: Math.min(plan.x + plan.width, viewport.width) - x,
+    height: Math.min(plan.y + plan.height, viewport.height) - y,
+  };
+}
+
+// Grille légèrement en retrait de la partie visible du plan.
+export function gridBox(frame: Box): Box {
   "worklet";
   return {
-    x: plan.x + plan.width * GRID_INSET,
-    y: plan.y + plan.height * GRID_INSET,
-    width: plan.width * (1 - 2 * GRID_INSET),
-    height: plan.height * (1 - 2 * GRID_INSET),
+    x: frame.x + frame.width * GRID_INSET,
+    y: frame.y + frame.height * GRID_INSET,
+    width: frame.width * (1 - 2 * GRID_INSET),
+    height: frame.height * (1 - 2 * GRID_INSET),
   };
 }
 

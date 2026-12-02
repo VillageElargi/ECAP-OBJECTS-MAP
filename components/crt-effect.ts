@@ -2,6 +2,7 @@ import { Skia } from "@shopify/react-native-skia";
 
 const source = Skia.RuntimeEffect.Make(`
 uniform shader image;
+uniform shader hud;
 uniform float2 resolution;
 uniform float bulge;
 uniform float3 camera;
@@ -57,6 +58,10 @@ half4 main(float2 xy) {
       selectionStroke.a * (1.0 - smoothstep(1.5 - aa, 1.5 + aa, abs(toBox)))
     );
   }
+
+  // Bandeaux, collés à l'écran : ils passent sous le verre mais pas sous le zoom.
+  float4 banners = float4(hud.eval(screen));
+  color = color * (1.0 - banners.a) + banners.rgb;
 
   // Vignette : le coin de l'écran est à 1, le milieu d'un bord à 0.71.
   float corner = length(glass) / 1.41421356;

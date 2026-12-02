@@ -39,6 +39,7 @@ import {
   cellAt,
   fitPlan,
   gridBox,
+  visibleBox,
   panCamera,
   screenToScene,
   zoomCamera,
@@ -47,6 +48,7 @@ import {
 import type { GridCell } from "../utils/grid";
 
 import { CRT_EFFECT } from "./crt-effect";
+import { useHudImage } from "./hud";
 
 type Props = {
   selectedCell: GridCell | null;
@@ -69,13 +71,15 @@ export default function PlanCanvas({ selectedCell, onSelectCell }: Props) {
   const image = useImage(PLAN);
 
   const [viewport, setViewport] = useState<Viewport>({ width: 0, height: 0 });
+  const hud = useHudImage(viewport, selectedCell);
 
   const plan = useMemo(() => fitPlan(viewport), [viewport]);
-  const grid = useMemo(() => gridBox(plan), [plan]);
+  const frame = useMemo(() => visibleBox(plan, viewport), [plan, viewport]);
+  const grid = useMemo(() => gridBox(frame), [frame]);
 
   // Copies lues par les gestes sur le thread UI.
   const viewportValue = useSharedValue(viewport);
-  const planValue = useSharedValue(plan);
+  const frameValue = useSharedValue(frame);
 
   const camera = useSharedValue(INITIAL_CAMERA);
   const panPointers = useSharedValue(0);
@@ -90,12 +94,12 @@ export default function PlanCanvas({ selectedCell, onSelectCell }: Props) {
       }
 
       viewportValue.set({ width, height });
-      planValue.set(fitPlan({ width, height }));
+      frameValue.set(visibleBox(fitPlan({ width, height }), { width, height }));
       camera.set(INITIAL_CAMERA);
 
       setViewport({ width, height });
     },
-    [camera, planValue, viewport, viewportValue],
+    [camera, frameValue, viewport, viewportValue],
   );
 
   // Seule la caméra change pendant les gestes, et sans passer par React.
@@ -151,7 +155,7 @@ export default function PlanCanvas({ selectedCell, onSelectCell }: Props) {
           camera.get(),
           to.x - from.x,
           to.y - from.y,
-          planValue.get(),
+          frameValue.get(),
           viewport,
         ),
       );
@@ -175,7 +179,7 @@ export default function PlanCanvas({ selectedCell, onSelectCell }: Props) {
           event.scaleChange,
           focal.x,
           focal.y,
-          planValue.get(),
+          frameValue.get(),
           viewport,
         ),
       );
@@ -193,7 +197,7 @@ export default function PlanCanvas({ selectedCell, onSelectCell }: Props) {
       }
 
       const point = screenToScene(event.x, event.y, viewportValue.get());
-      const cell = cellAt(point.x, point.y, camera.get(), planValue.get());
+      const cell = cellAt(point.x, point.y, camera.get(), frameValue.get());
 
       if (cell) {
         // Seule la mise à jour React passe sur le thread JS.
@@ -210,7 +214,7 @@ export default function PlanCanvas({ selectedCell, onSelectCell }: Props) {
       <GestureDetector gesture={gestures}>
         <View style={StyleSheet.absoluteFill}>
           <Canvas style={StyleSheet.absoluteFill}>
-            {image && viewport.width > 0 && viewport.height > 0 && (
+            {image && hud && viewport.width > 0 && viewport.height > 0 && (
               <Rect x={0} y={0} width={viewport.width} height={viewport.height}>
                 <Shader source={CRT_EFFECT} uniforms={uniforms}>
                   <ImageShader
@@ -219,6 +223,15 @@ export default function PlanCanvas({ selectedCell, onSelectCell }: Props) {
                     y={plan.y}
                     width={plan.width}
                     height={plan.height}
+                    fit="fill"
+                    sampling={PLAN_SAMPLING}
+                  />
+                  <ImageShader
+                    image={hud}
+                    x={0}
+                    y={0}
+                    width={viewport.width}
+                    height={viewport.height}
                     fit="fill"
                     sampling={PLAN_SAMPLING}
                   />

@@ -3,18 +3,18 @@ export const GRID_ROWS = 25;
 
 export const GRID_INSET = 0.025;
 
-export const MAX_ZOOM = 8;
+export const MAX_ZOOM = 4;
 export const MIN_ZOOM = 1;
 
 // Dimensions de assets/plan.webp. À mettre à jour si le plan change.
-export const PLAN_WIDTH = 1499;
-export const PLAN_HEIGHT = 2000;
+export const PLAN_WIDTH = 2048;
+export const PLAN_HEIGHT = 2732;
 
-// Ton du bord du plan : remplit les marges quand l'écran n'a pas son format.
+// Ton du bord du plan : visible seulement si le plan ne remplit pas l'écran.
 export const PLAN_BACKDROP_COLOR = "#CBADA0";
 
 // Couleurs du shader, en [rouge, vert, bleu, opacité] de 0 à 1.
-export const GRID_COLOR = [1, 0, 0, 0.9];
+export const GRID_COLOR = [1, 1, 1, 0.2];
 export const SELECTION_FILL_COLOR = [1, 0, 0, 0.4];
 export const SELECTION_STROKE_COLOR = [1, 0, 0, 0.1];
 
