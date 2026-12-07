@@ -50,14 +50,21 @@ export default function App() {
         <StatusBar hidden />
         <View style={styles.root}>
           <PortraitLock>
-            {unlocked ? (
-              // Les bandeaux sont dessinés dans PlanCanvas, sous le verre bombé
+            {/* Le plan est chargé dès le lancement, sous l'écran verrouillé : il est visible
+                dès le déverrouillage. Les bandeaux sont dessinés dans PlanCanvas, sous le verre bombé. */}
+            <View
+              style={styles.root}
+              pointerEvents={unlocked ? "auto" : "none"}
+            >
               <PlanCanvas
                 selectedCell={selectedCell}
                 onSelectCell={handleSelectCell}
               />
-            ) : (
-              <LockedScreen language={language} />
+            </View>
+            {!unlocked && (
+              <View style={StyleSheet.absoluteFill}>
+                <LockedScreen language={language} />
+              </View>
             )}
           </PortraitLock>
         </View>

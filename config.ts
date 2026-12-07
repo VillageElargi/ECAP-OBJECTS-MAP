@@ -1,5 +1,5 @@
-export const GRID_COLUMNS = 18;
-export const GRID_ROWS = 25;
+export const GRID_COLUMNS = 17;
+export const GRID_ROWS = 23;
 
 export const GRID_INSET = 0.025;
 

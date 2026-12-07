@@ -20,9 +20,9 @@ import { columnName, type GridCell } from "../utils/grid";
 
 const BANNER_COLOR = "rgba(148, 25, 25, 0.66)";
 const TEXT_COLOR = "#e2d0b4";
-const MARGIN = 30;
-const PADDING = 14;
-const TOP_HEIGHT = 96;
+const MARGIN = 20;
+const PADDING = 10;
+const TOP_HEIGHT = 64;
 const BOTTOM_HEIGHT = 40;
 
 const LABEL_FONT = require("@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf");
@@ -148,7 +148,7 @@ export function useHudImage(
   selectedCell: GridCell | null,
 ): SkImage | null {
   const label = useFont(LABEL_FONT, 14);
-  const coordinate = useFont(COORDINATE_FONT, 40);
+  const coordinate = useFont(COORDINATE_FONT, 28);
   const signal = useSignalStrength();
   const [image, setImage] = useState<SkImage | null>(null);
 
