@@ -13,7 +13,7 @@ export type PropLanguage = "fr" | "en" | "de" | "it";
 // Résumé de la partie envoyé aux accessoires.
 export type PropState = {
   gameId: string;
-  // Tous les matchs de Cinder trouvés : ObjectsFinder est déverrouillé.
+  // Tous les matchs de Cinder trouvés : Plan est déverrouillé.
   cinderSolved: boolean;
   language: PropLanguage;
 };
